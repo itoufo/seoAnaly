@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO分析レポート - https://www.ginzanso.jp</title>
+  <style>
+    :root {
+      --color-success: #22c55e;
+      --color-warning: #f59e0b;
+      --color-error: #ef4444;
+      --color-info: #3b82f6;
+      --color-bg: #f8fafc;
+      --color-card: #ffffff;
+      --color-text: #1e293b;
+      --color-text-light: #64748b;
+      --color-border: #e2e8f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      margin-bottom: 2rem;
+      border-radius: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header .url {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      word-break: break-all;
+    }
+
+    header .meta {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .score-section {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .total-score {
+      background: var(--color-card);
+      border-radius: 1rem;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .score-high { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+    .score-medium { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .score-low { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+    .category-scores {
+      background: var(--color-card);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .category-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-name {
+      width: 120px;
+      font-weight: 500;
+    }
+
+    .category-bar {
+      flex: 1;
+      height: 24px;
+      background: var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .category-bar-fill {
+      height: 100%;
+      border-radius: 12px;
+      transition: width 0.5s ease;
+    }
+
+    .category-value {
+      width: 50px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--color-card);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .issue-list {
+      list-style: none;
+    }
+
+    .issue-item {
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .issue-high {
+      background: #fef2f2;
+      border-left: 4px solid var(--color-error);
+    }
+
+    .issue-medium {
+      background: #fffbeb;
+      border-left: 4px solid var(--color-warning);
+    }
+
+    .issue-low {
+      background: #f0fdf4;
+      border-left: 4px solid var(--color-success);
+    }
+
+    .issue-icon {
+      font-size: 1.25rem;
+    }
+
+    .issue-content {
+      flex: 1;
+    }
+
+    .issue-category {
+      font-size: 0.75rem;
+      color: var(--color-text-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .data-table th {
+      background: var(--color-bg);
+      font-weight: 600;
+    }
+
+    .status-ok { color: var(--color-success); }
+    .status-warning { color: var(--color-warning); }
+    .status-error { color: var(--color-error); }
+
+    .screenshot {
+      max-width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border);
+    }
+
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .screenshot-item {
+      text-align: center;
+    }
+
+    .screenshot-item img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+    }
+
+    .screenshot-label {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-light);
+    }
+
+    .heading-tree {
+      font-family: monospace;
+      background: var(--color-bg);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .heading-tree-item {
+      padding: 0.25rem 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--color-text-light);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 768px) {
+      .score-section {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SEO分析レポート</h1>
+      <p class="url">https://www.ginzanso.jp</p>
+      <p class="meta">分析日時: 2026/02/20 01:32 | プラン: 🌸 梅（簡易診断）</p>
+    </header>
+
+    <section class="score-section">
+      <div class="total-score">
+        <div class="score-circle score-medium">63</div>
+        <p>総合スコア</p>
+      </div>
+      <div class="category-scores">
+        <h3 style="margin-bottom: 1rem;">カテゴリ別スコア</h3>
+        <div class="category-item">
+          <span class="category-name">メタ情報</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 65%; background: #f59e0b;"></div>
+          </div>
+          <span class="category-value">65</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">見出し構造</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 30%; background: #ef4444;"></div>
+          </div>
+          <span class="category-value">30</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">コンテンツ</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 100%; background: #22c55e;"></div>
+          </div>
+          <span class="category-value">100</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">画像最適化</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 45%; background: #ef4444;"></div>
+          </div>
+          <span class="category-value">45</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">リンク構造</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 78%; background: #f59e0b;"></div>
+          </div>
+          <span class="category-value">78</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">技術的SEO</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 71%; background: #f59e0b;"></div>
+          </div>
+          <span class="category-value">71</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">LLM最適化</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 44%; background: #ef4444;"></div>
+          </div>
+          <span class="category-value">44</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">AIレスポンス</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 40%; background: #ef4444;"></div>
+          </div>
+          <span class="category-value">40</span>
+        </div>
+        <div class="category-item">
+          <span class="category-name">検索順位</span>
+          <div class="category-bar">
+            <div class="category-bar-fill " style="width: 100%; background: #22c55e;"></div>
+          </div>
+          <span class="category-value">100</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎯 優先対応事項</h2>
+      <ul class="issue-list">
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">見出し構造</div>
+            <div>H1タグが存在しません。ページの主題を示すH1を1つ追加してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ ページの主題を表すH1タグを1つ設定してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">見出し構造</div>
+            <div>最初の見出しがH1ではありません</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ ページの主題を表すH1タグを1つ設定してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">画像最適化</div>
+            <div>18枚の画像にalt属性がありません。アクセシビリティとSEOのために追加してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 画像の内容を説明するalt属性を追加してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">リンク構造</div>
+            <div>18個のリンクにアンカーテキストがありません。クリック可能な要素には説明的なテキストを追加してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">リンク構造</div>
+            <div>64個の外部リンク（target&#x3D;&quot;_blank&quot;）にrel&#x3D;&quot;noopener&quot;がありません。セキュリティ上追加を推奨</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>llms.txtにH1（# タイトル）がありません。仕様に従ったフォーマットにしてください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ ページの主題を表すH1タグを1つ設定してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>（参考）robots.txtにAIボット（GPTBot, ClaudeBot, PerplexityBot, Google-Extended, Bytespider）の設定がありません。明示的に許可/制限を設定すると管理が容易になります</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ robots.txtでAIボットのアクセスを許可する設定を検討してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>Organization/LocalBusinessスキーマがありません。AIにエンティティ（組織）を正確に認識させるために追加を推奨</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ JSON-LDでOrganizationスキーマを追加し、組織情報を構造化してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>著者情報のスキーマ（Author）がありません。E-E-A-T向上のためArticle/BlogPostingスキーマに著者を追加してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 著者名・専門性・プロフィールをコンテンツ内に明示してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>コンテンツ冒頭に定義文（「〇〇とは〜」）がありません。AIが概念を正確に理解するために定義文の追加を推奨</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ コンテンツ冒頭に「〇〇とは〜」形式の定義文を追加してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>「まとめ」「結論」セクションがありません。AIがコンテンツの要点を把握しやすくなるため追加を推奨</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-high">
+          <span class="issue-icon">🔴</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>引用・出典（blockquote/cite）がありません。信頼性のある情報源からの引用を含めることで、AIからの信頼度が向上します</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">見出し構造</div>
+            <div>70文字を超える長い見出しが4個あります</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">画像最適化</div>
+            <div>12枚の画像のalt属性が空です。装飾画像でなければ説明を追加してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 画像の内容を説明するalt属性を追加してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">技術的SEO</div>
+            <div>サーバー応答時間が遅いです（5.9秒）。3秒以内を目標にしてください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>著者情報が記載されていません。E-E-A-Tの観点から、コンテンツの著者名・専門性を明示してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 著者名・専門性・プロフィールをコンテンツ内に明示してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">LLM最適化</div>
+            <div>コンテンツの公開日が明示されていません。time要素やJSON-LDでdatePublishedを設定してください</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ time要素やJSON-LDでdatePublishedを設定してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">AIレスポンス</div>
+            <div>AIの回答にこのサイト/ブランドがまったく登場しません</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">メタ情報</div>
+            <div>titleが短すぎます（29文字）。30〜60文字を推奨</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 上記の問題点を修正してください</div>
+          </div>
+        </li>
+        <li class="issue-item issue-medium">
+          <span class="issue-icon">🟡</span>
+          <div class="issue-content">
+            <div class="issue-category">メタ情報</div>
+            <div>descriptionが短すぎます（100文字）。120〜160文字を推奨</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ 120〜160文字の魅力的なmeta descriptionを設定してください</div>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>📝 メタ情報</h2>
+      <table class="data-table">
+        <tr>
+          <th>項目</th>
+          <th>値</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>title</td>
+          <td>銀山荘 | 銀山温泉 仙峡の宿 銀山荘【公式ホームページ】 (29文字)</td>
+          <td class="status-warning">
+            ⚠ 要改善
+          </td>
+        </tr>
+        <tr>
+          <td>description</td>
+          <td style="max-width: 400px; word-break: break-word;">東北山形県尾花沢市にある大正ロマン漂う銀山温泉入り口に位置する旅館。銀山荘は、男湯女湯それぞれに「内湯」「露天風呂」「露天寝湯」があり、解放感を感じる露天風呂は、銀山温泉の四季を感じることができます。 (100文字)</td>
+          <td class="status-warning">
+            ⚠ 要改善
+          </td>
+        </tr>
+        <tr>
+          <td>viewport</td>
+          <td>width&#x3D;320,initial-scale&#x3D;1</td>
+          <td class="status-error">
+            ✗ 未対応
+          </td>
+        </tr>
+        <tr>
+          <td>canonical</td>
+          <td></td>
+          <td class="status-warning">
+            ⚠ 未設定
+          </td>
+        </tr>
+        <tr>
+          <td>robots</td>
+          <td></td>
+          <td class="status-ok">
+            ✓ インデックス可
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>📑 見出し構造</h2>
+      <p style="margin-bottom: 1rem;">
+        H1タグ: 0個
+        <span class="status-warning">⚠ 階層構造に問題あり</span>
+      </p>
+      <div class="heading-tree">
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: 思い出作りのお手伝い
+        </div>
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: 和の落ち着いた空間でごゆっくりお過ごしください
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: お部屋・館内案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: お料理
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 温泉
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: ランチ＆日帰り入浴
+        </div>
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: プランのご紹介
+        </div>
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: 銀山温泉のご紹介
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: ■ご予約は「比較サイト」よりも「公式サイト」で■
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【お知らせ】「2026年に行くべき世界の旅行先25選」に山形が選出されました！
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【夏から秋】やまがたで楽しむフルーツ狩り
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: ■ご予約は「比較サイト」よりも「公式サイト」で■
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【お知らせ】「2026年に行くべき世界の旅行先25選」に山形が選出されました！
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【夏から秋】やまがたで楽しむフルーツ狩り
+        </div>
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: お知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 2026年7月～9月ご宿泊分 公式予約販売開始日のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 電話受付停止のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【お知らせ】6/17山形新幹線の車両故障に伴う今後の運転再開、および予約可能日について
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 休業のお知らせ2025年4月5日
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 予約受付日変更のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【重要】公式サイトからのご予約における「決済方法改訂」のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【9/1～12】道路舗装補修工事（夜間）のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 2024年10月23日　東館リニューアルオープン！
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 東京方面から銀山温泉まで臨時運行に合わせた送迎のご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 停電による電話不通のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 日帰り入浴お休みのお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山荘　ご宿泊者様駐車場のご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 日帰り入浴お休みのご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山荘　工事計画お知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 大浴場に「立ち湯」が誕生！「寝湯」も新しく生まれ変わりました。
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【緊急】12月休館のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 露天風呂工事に伴うロケーション低下のご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山荘　日帰り入浴お休みのご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山荘　日帰り入浴再開のご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: &lt;6･7月週末限定!&gt;周遊パス付宿泊パックのご紹介
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山温泉千年回廊開催のお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山温泉バス運行予定について
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 冬の銀山温泉をお届けしております。
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山温泉バス運行予定について
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: GoToトラベルと一緒に山形の美味しいものをお得にご購入！
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: Go Toトラベルキャンペーンについて
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 仙峡の宿 銀山荘 大浴場一部修理に関するお知らせ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山温泉バス運行開始
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: おいしい尾花沢牛肉料理を提供するために…
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: ランチ＆日帰り入浴の休業のご案内
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 新型コロナウイルスに対する安全衛生の取り組み
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: くつろぎの旅と新型コロナウイルス感染症拡大防止の両立する取り組み
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 新型コロナウイルス感染症対策について取り組んでいる事
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【2月の日帰り入浴休業日のお知らせ】25(火)・27(木) 通常、毎週木曜日が清掃による休業日ですが、3連休明けの25日と翌後日27日の2日間、臨時清掃のためお休みさせて頂きます。お客様にはご迷惑をお...
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【新年のご挨拶】謹んで新年のお慶びを申し上げます。旧年中は格別のご高配を賜り誠にありがとうございました。本年も従業員一同、皆様が快適にお過ごしいただけるよう  サービス向上を心がけてまいります。引き続...
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【お知らせ】このたび銀山荘は、禁煙需要の増加に伴い、2020年4月1日(水)より客室を含め全館禁煙とさせて頂きます。愛煙家の皆様におかれましては大変ご不便をおかけいたしますが、何卒ご理解の程よろしくお...
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 【休館のお知らせ】2020年4月7日(火)～4月10日(金)正午まで、全館メンテナンスの為休館とさせて頂きます。お客様にはご迷惑をお掛け致しますが、ご理解ご協力の程よろしくお願い申し上げます。
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 平成31年4月27日（土）より貸衣装「あいらすげーな」をオープンいたします。（営業時間10：00～17：00　　受付16：00終了）
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: ウェブサイトをリニューアルしました。
+        </div>
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: 空室検索・ご予約
+        </div>
+        <div class="heading-tree-item" style="padding-left: 40px;">
+          h3: 銀山温泉ライブカメラ
+        </div>
+        <div class="heading-tree-item" style="padding-left: 20px;">
+          h2: 空室検索・ご予約
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📊 コンテンツ分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>テキスト量</td>
+          <td>4199文字</td>
+        </tr>
+        <tr>
+          <td>推定単語数</td>
+          <td>1323語</td>
+        </tr>
+        <tr>
+          <td>段落数</td>
+          <td>18個</td>
+        </tr>
+        <tr>
+          <td>リスト数</td>
+          <td>25個</td>
+        </tr>
+        <tr>
+          <td>テーブル数</td>
+          <td>0個</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🖼️ 画像分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>総画像数</td>
+          <td>32枚</td>
+        </tr>
+        <tr>
+          <td>alt属性あり</td>
+          <td class="status-warning">
+            14枚 / 32枚
+          </td>
+        </tr>
+        <tr>
+          <td>lazy loading</td>
+          <td>6枚</td>
+        </tr>
+        <tr>
+          <td>フォーマット</td>
+          <td>png: 14, jpeg: 15, svg: 1, unknown: 2</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🔗 リンク分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>総リンク数</td>
+          <td>173個</td>
+        </tr>
+        <tr>
+          <td>内部リンク</td>
+          <td>102個</td>
+        </tr>
+        <tr>
+          <td>外部リンク</td>
+          <td>71個</td>
+        </tr>
+        <tr>
+          <td>nofollowリンク</td>
+          <td>1個</td>
+        </tr>
+        <tr>
+          <td>空のアンカーテキスト</td>
+          <td class="status-warning">
+            18個
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>⚙️ 技術的分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>HTTPS</td>
+          <td>使用中</td>
+          <td class="status-ok">
+            ✓
+          </td>
+        </tr>
+        <tr>
+          <td>HTMLサイズ</td>
+          <td>118 KB</td>
+          <td class="status-ok">
+            ✓
+          </td>
+        </tr>
+        <tr>
+          <td>DOM要素数</td>
+          <td>1067個</td>
+          <td class="status-ok">
+            ✓
+          </td>
+        </tr>
+        <tr>
+          <td>応答時間</td>
+          <td>5.87秒</td>
+          <td class="status-warning">
+            ⚠ 遅め
+          </td>
+        </tr>
+        <tr>
+          <td>HTTPステータス</td>
+          <td>200</td>
+          <td class="status-ok">
+            ✓
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🤖 LLM最適化（LLMO）</h2>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">AIクローラー対応</h3>
+      <table class="data-table">
+        <tr>
+          <th>項目</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>llms.txt</td>
+          <td class="status-ok">
+            ✓ 設置済み (H1なし)
+          </td>
+        </tr>
+        <tr>
+          <td>llms-full.txt</td>
+          <td class="status-ok">
+            ✓ 設置済み
+          </td>
+        </tr>
+        <tr>
+          <td>GPTBot</td>
+          <td class="status-warning">未設定</td>
+        </tr>
+        <tr>
+          <td>ClaudeBot</td>
+          <td class="status-warning">未設定</td>
+        </tr>
+        <tr>
+          <td>PerplexityBot</td>
+          <td class="status-warning">未設定</td>
+        </tr>
+        <tr>
+          <td>Google-Extended</td>
+          <td class="status-warning">未設定</td>
+        </tr>
+        <tr>
+          <td>Bytespider</td>
+          <td class="status-warning">未設定</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">構造化データ（LLMO）</h3>
+      <table class="data-table">
+        <tr>
+          <th>スキーマ</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>Organization</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>Author</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>FAQPage</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>HowTo</td>
+          <td class="status-warning">
+            — なし
+          </td>
+        </tr>
+        <tr>
+          <td>BreadcrumbList</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">コンテンツAI可読性</h3>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>定義文（「〇〇とは」）</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>Q&A構造</td>
+          <td class="status-ok">
+            ✓ 2件
+          </td>
+        </tr>
+        <tr>
+          <td>まとめ/結論セクション</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>見出しの明確さ</td>
+          <td>86/100</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">エンティティ・信頼性</h3>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>会社概要/Aboutリンク</td>
+          <td class="status-ok">
+            ✓ あり
+          </td>
+        </tr>
+        <tr>
+          <td>著者情報</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>引用/出典</td>
+          <td>0件</td>
+        </tr>
+        <tr>
+          <td>公開日</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+        <tr>
+          <td>更新日</td>
+          <td class="status-warning">
+            ⚠ なし
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🧠 AIレスポンス評価</h2>
+      <table class="data-table" style="margin-bottom: 1rem;">
+        <tr>
+          <th>指標</th>
+          <th>評価</th>
+        </tr>
+        <tr>
+          <td>AI言及率</td>
+          <td class="status-error">なし</td>
+        </tr>
+        <tr>
+          <td>センチメント</td>
+          <td class="status-warning">不明</td>
+        </tr>
+        <tr>
+          <td>情報の詳細度</td>
+          <td>なし</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">クエリ別回答</h3>
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>広域質問</strong>
+          <span class="status-error">言及なし</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: 銀山温泉でおすすめの旅館ってどこ？露天風呂が気持ちいい宿が知りたい</div>
+        <div style="font-size: 0.875rem;"></div>
+      </div>
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>広域質問</strong>
+          <span class="status-error">言及なし</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: 銀山温泉の入口あたりにある、アクセスしやすい泊まりやすい宿ってある？</div>
+        <div style="font-size: 0.875rem;"></div>
+      </div>
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>中域質問</strong>
+          <span class="status-error">言及なし</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: 銀山温泉で「内湯と露天風呂が両方充実してる」温泉宿を探してるんだけどおすすめは？</div>
+        <div style="font-size: 0.875rem;"></div>
+      </div>
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>中域質問</strong>
+          <span class="status-error">言及なし</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: 銀山温泉で露天寝湯がある旅館ってある？ゆっくり浸かれるところがいい</div>
+        <div style="font-size: 0.875rem;"></div>
+      </div>
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>具体質問</strong>
+          <span class="status-error">言及なし</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: 大正ロマンっぽい雰囲気を楽しめる銀山温泉の宿に泊まるならどこがいい？</div>
+        <div style="font-size: 0.875rem;"></div>
+      </div>
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>具体質問</strong>
+          <span class="status-error">言及なし</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: 銀山温泉で四季の景色を感じられる開放的な露天風呂がある宿を教えて</div>
+        <div style="font-size: 0.875rem;"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📈 Google検索順位</h2>
+      <table class="data-table" style="margin-bottom: 1rem;">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>最高順位</td>
+          <td class="status-ok">
+            1位
+          </td>
+        </tr>
+        <tr>
+          <td>平均順位</td>
+          <td>5位</td>
+        </tr>
+        <tr>
+          <td>Top10クエリ数</td>
+          <td>7 / 12</td>
+        </tr>
+        <tr>
+          <td>Top20クエリ数</td>
+          <td>7 / 12</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">クエリ別順位</h3>
+      <table class="data-table">
+        <tr>
+          <th>検索クエリ</th>
+          <th>順位</th>
+          <th>URL</th>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 旅館 おすすめ</td>
+          <td class="status-ok">9位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/</td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 旅館</td>
+          <td class="status-error">圏外</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;"></td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 宿 おすすめ</td>
+          <td class="status-error">圏外</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;"></td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 露天風呂 旅館</td>
+          <td class="status-ok">3位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/facility/</td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 露天風呂付き 客室</td>
+          <td class="status-ok">1位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/facility/</td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 温泉旅館 予約</td>
+          <td class="status-error">圏外</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;"></td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 大正ロマン 旅館</td>
+          <td class="status-ok">4位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/</td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">山形 温泉旅館 おすすめ</td>
+          <td class="status-error">圏外</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;"></td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">尾花沢 温泉旅館 おすすめ</td>
+          <td class="status-error">圏外</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;"></td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 家族旅行 旅館</td>
+          <td class="status-ok">2位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/</td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 カップル 旅館</td>
+          <td class="status-ok">8位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/</td>
+        </tr>
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">銀山温泉 冬 旅館 おすすめ</td>
+          <td class="status-ok">5位</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">https://www.ginzanso.jp/</td>
+        </tr>
+      </table>
+    </section>
+
+
+
+
+    <footer>
+      <p>Generated by SEO Analyzer | 2026/02/20 01:32</p>
+    </footer>
+  </div>
+</body>
+</html>

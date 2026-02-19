@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO分析レポート - {{url}}</title>
+  <style>
+    :root {
+      --color-success: #22c55e;
+      --color-warning: #f59e0b;
+      --color-error: #ef4444;
+      --color-info: #3b82f6;
+      --color-bg: #f8fafc;
+      --color-card: #ffffff;
+      --color-text: #1e293b;
+      --color-text-light: #64748b;
+      --color-border: #e2e8f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: var(--color-bg);
+      color: var(--color-text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 3rem 2rem;
+      margin-bottom: 2rem;
+      border-radius: 1rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    header .url {
+      font-size: 0.9rem;
+      opacity: 0.9;
+      word-break: break-all;
+    }
+
+    header .meta {
+      margin-top: 1rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .score-section {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .total-score {
+      background: var(--color-card);
+      border-radius: 1rem;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      margin: 0 auto 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: white;
+    }
+
+    .score-high { background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%); }
+    .score-medium { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); }
+    .score-low { background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); }
+
+    .category-scores {
+      background: var(--color-card);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .category-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-name {
+      width: 120px;
+      font-weight: 500;
+    }
+
+    .category-bar {
+      flex: 1;
+      height: 24px;
+      background: var(--color-border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .category-bar-fill {
+      height: 100%;
+      border-radius: 12px;
+      transition: width 0.5s ease;
+    }
+
+    .category-value {
+      width: 50px;
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .card {
+      background: var(--color-card);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .card h2 {
+      font-size: 1.25rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .issue-list {
+      list-style: none;
+    }
+
+    .issue-item {
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.5rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .issue-high {
+      background: #fef2f2;
+      border-left: 4px solid var(--color-error);
+    }
+
+    .issue-medium {
+      background: #fffbeb;
+      border-left: 4px solid var(--color-warning);
+    }
+
+    .issue-low {
+      background: #f0fdf4;
+      border-left: 4px solid var(--color-success);
+    }
+
+    .issue-icon {
+      font-size: 1.25rem;
+    }
+
+    .issue-content {
+      flex: 1;
+    }
+
+    .issue-category {
+      font-size: 0.75rem;
+      color: var(--color-text-light);
+      margin-bottom: 0.25rem;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 0.75rem;
+      text-align: left;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .data-table th {
+      background: var(--color-bg);
+      font-weight: 600;
+    }
+
+    .status-ok { color: var(--color-success); }
+    .status-warning { color: var(--color-warning); }
+    .status-error { color: var(--color-error); }
+
+    .screenshot {
+      max-width: 100%;
+      border-radius: 0.5rem;
+      border: 1px solid var(--color-border);
+    }
+
+    .screenshots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1rem;
+    }
+
+    .screenshot-item {
+      text-align: center;
+    }
+
+    .screenshot-item img {
+      max-width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+    }
+
+    .screenshot-label {
+      margin-top: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--color-text-light);
+    }
+
+    .heading-tree {
+      font-family: monospace;
+      background: var(--color-bg);
+      padding: 1rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+    }
+
+    .heading-tree-item {
+      padding: 0.25rem 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--color-text-light);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 768px) {
+      .score-section {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>SEO分析レポート</h1>
+      <p class="url">{{url}}</p>
+      <p class="meta">分析日時: {{analyzedAt}} | プラン: {{planName}}</p>
+    </header>
+
+    <section class="score-section">
+      <div class="total-score">
+        <div class="score-circle {{scoreClass}}">{{totalScore}}</div>
+        <p>総合スコア</p>
+      </div>
+      <div class="category-scores">
+        <h3 style="margin-bottom: 1rem;">カテゴリ別スコア</h3>
+        {{#each categories}}
+        <div class="category-item">
+          <span class="category-name">{{name}}</span>
+          <div class="category-bar">
+            <div class="category-bar-fill {{barClass}}" style="width: {{score}}%; background: {{barColor}};"></div>
+          </div>
+          <span class="category-value">{{score}}</span>
+        </div>
+        {{/each}}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>🎯 優先対応事項</h2>
+      <ul class="issue-list">
+        {{#each prioritizedActions}}
+        <li class="issue-item issue-{{priority}}">
+          <span class="issue-icon">{{icon}}</span>
+          <div class="issue-content">
+            <div class="issue-category">{{category}}</div>
+            <div>{{issue}}</div>
+            <div style="font-size: 0.875rem; color: #64748b; margin-top: 0.25rem;">→ {{recommendation}}</div>
+          </div>
+        </li>
+        {{/each}}
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>📝 メタ情報</h2>
+      <table class="data-table">
+        <tr>
+          <th>項目</th>
+          <th>値</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>title</td>
+          <td>{{meta.title.value}} ({{meta.title.length}}文字)</td>
+          <td class="{{#if meta.title.isOptimal}}status-ok{{else}}status-warning{{/if}}">
+            {{#if meta.title.isOptimal}}✓ 適切{{else}}⚠ 要改善{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>description</td>
+          <td style="max-width: 400px; word-break: break-word;">{{meta.description.value}} ({{meta.description.length}}文字)</td>
+          <td class="{{#if meta.description.isOptimal}}status-ok{{else}}status-warning{{/if}}">
+            {{#if meta.description.isOptimal}}✓ 適切{{else}}⚠ 要改善{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>viewport</td>
+          <td>{{meta.viewport.value}}</td>
+          <td class="{{#if meta.viewport.isResponsive}}status-ok{{else}}status-error{{/if}}">
+            {{#if meta.viewport.isResponsive}}✓ レスポンシブ対応{{else}}✗ 未対応{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>canonical</td>
+          <td>{{meta.canonical.value}}</td>
+          <td class="{{#if meta.canonical.exists}}status-ok{{else}}status-warning{{/if}}">
+            {{#if meta.canonical.exists}}✓ 設定済み{{else}}⚠ 未設定{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>robots</td>
+          <td>{{meta.robots.value}}</td>
+          <td class="{{#if meta.robots.noindex}}status-error{{else}}status-ok{{/if}}">
+            {{#if meta.robots.noindex}}✗ noindex{{else}}✓ インデックス可{{/if}}
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>📑 見出し構造</h2>
+      <p style="margin-bottom: 1rem;">
+        H1タグ: {{headings.h1Count}}個
+        {{#if headings.hasProperHierarchy}}
+        <span class="status-ok">✓ 階層構造は適切</span>
+        {{else}}
+        <span class="status-warning">⚠ 階層構造に問題あり</span>
+        {{/if}}
+      </p>
+      <div class="heading-tree">
+        {{#each headings.structure}}
+        <div class="heading-tree-item" style="padding-left: {{indent}}px;">
+          {{tag}}: {{text}}
+        </div>
+        {{/each}}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>📊 コンテンツ分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>テキスト量</td>
+          <td>{{content.textLength}}文字</td>
+        </tr>
+        <tr>
+          <td>推定単語数</td>
+          <td>{{content.wordCount}}語</td>
+        </tr>
+        <tr>
+          <td>段落数</td>
+          <td>{{content.paragraphCount}}個</td>
+        </tr>
+        <tr>
+          <td>リスト数</td>
+          <td>{{content.listCount}}個</td>
+        </tr>
+        <tr>
+          <td>テーブル数</td>
+          <td>{{content.tableCount}}個</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🖼️ 画像分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>総画像数</td>
+          <td>{{images.total}}枚</td>
+        </tr>
+        <tr>
+          <td>alt属性あり</td>
+          <td class="{{#if images.allHaveAlt}}status-ok{{else}}status-warning{{/if}}">
+            {{images.withAlt}}枚 / {{images.total}}枚
+          </td>
+        </tr>
+        <tr>
+          <td>lazy loading</td>
+          <td>{{images.lazyLoaded}}枚</td>
+        </tr>
+        <tr>
+          <td>フォーマット</td>
+          <td>{{formatsText}}</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🔗 リンク分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>総リンク数</td>
+          <td>{{links.totalLinks}}個</td>
+        </tr>
+        <tr>
+          <td>内部リンク</td>
+          <td>{{links.internalLinks}}個</td>
+        </tr>
+        <tr>
+          <td>外部リンク</td>
+          <td>{{links.externalLinks}}個</td>
+        </tr>
+        <tr>
+          <td>nofollowリンク</td>
+          <td>{{links.nofollowLinks}}個</td>
+        </tr>
+        <tr>
+          <td>空のアンカーテキスト</td>
+          <td class="{{#if links.hasEmptyAnchors}}status-warning{{else}}status-ok{{/if}}">
+            {{links.emptyAnchorTexts}}個
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>⚙️ 技術的分析</h2>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>HTTPS</td>
+          <td>{{#if technical.https}}使用中{{else}}未使用{{/if}}</td>
+          <td class="{{#if technical.https}}status-ok{{else}}status-error{{/if}}">
+            {{#if technical.https}}✓{{else}}✗ 要対応{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>HTMLサイズ</td>
+          <td>{{htmlSizeKB}} KB</td>
+          <td class="{{#if technical.htmlSizeOk}}status-ok{{else}}status-warning{{/if}}">
+            {{#if technical.htmlSizeOk}}✓{{else}}⚠ 大きめ{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>DOM要素数</td>
+          <td>{{technical.domElements}}個</td>
+          <td class="{{#if technical.domOk}}status-ok{{else}}status-warning{{/if}}">
+            {{#if technical.domOk}}✓{{else}}⚠ 多い{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>応答時間</td>
+          <td>{{responseTimeSec}}秒</td>
+          <td class="{{#if technical.responseOk}}status-ok{{else}}status-warning{{/if}}">
+            {{#if technical.responseOk}}✓{{else}}⚠ 遅め{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>HTTPステータス</td>
+          <td>{{technical.responseStatus}}</td>
+          <td class="{{#if technical.statusOk}}status-ok{{else}}status-error{{/if}}">
+            {{#if technical.statusOk}}✓{{else}}✗{{/if}}
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>🤖 LLM最適化（LLMO）</h2>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">AIクローラー対応</h3>
+      <table class="data-table">
+        <tr>
+          <th>項目</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>llms.txt</td>
+          <td class="{{#if llmo.llmsTxt.exists}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.llmsTxt.exists}}✓ 設置済み{{#unless llmo.llmsTxt.hasH1}} (H1なし){{/unless}}{{else}}⚠ 未設置{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>llms-full.txt</td>
+          <td class="{{#if llmo.llmsFullTxt.exists}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.llmsFullTxt.exists}}✓ 設置済み{{else}}⚠ 未設置{{/if}}
+          </td>
+        </tr>
+        {{#each llmo.aiBotAccessList}}
+        <tr>
+          <td>{{name}}</td>
+          <td class="{{statusClass}}">{{statusText}}</td>
+        </tr>
+        {{/each}}
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">構造化データ（LLMO）</h3>
+      <table class="data-table">
+        <tr>
+          <th>スキーマ</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>Organization</td>
+          <td class="{{#if llmo.hasOrganizationSchema}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasOrganizationSchema}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>Author</td>
+          <td class="{{#if llmo.hasAuthorSchema}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasAuthorSchema}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>FAQPage</td>
+          <td class="{{#if llmo.hasFaqSchema}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasFaqSchema}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>HowTo</td>
+          <td class="{{#if llmo.hasHowToSchema}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasHowToSchema}}✓ あり{{else}}— なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>BreadcrumbList</td>
+          <td class="{{#if llmo.hasBreadcrumbSchema}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasBreadcrumbSchema}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">コンテンツAI可読性</h3>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>定義文（「〇〇とは」）</td>
+          <td class="{{#if llmo.hasDefinitionSentence}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasDefinitionSentence}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>Q&A構造</td>
+          <td class="{{#if llmo.hasQaStructure}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasQaStructure}}✓ {{llmo.qaCount}}件{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>まとめ/結論セクション</td>
+          <td class="{{#if llmo.hasSummarySection}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasSummarySection}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>見出しの明確さ</td>
+          <td>{{llmo.headingClarity}}/100</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">エンティティ・信頼性</h3>
+      <table class="data-table">
+        <tr>
+          <th>指標</th>
+          <th>ステータス</th>
+        </tr>
+        <tr>
+          <td>会社概要/Aboutリンク</td>
+          <td class="{{#if llmo.hasAboutPageLink}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasAboutPageLink}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>著者情報</td>
+          <td class="{{#if llmo.hasAuthorInfo}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasAuthorInfo}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>引用/出典</td>
+          <td>{{llmo.citationCount}}件</td>
+        </tr>
+        <tr>
+          <td>公開日</td>
+          <td class="{{#if llmo.hasPublishDate}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasPublishDate}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>更新日</td>
+          <td class="{{#if llmo.hasUpdateDate}}status-ok{{else}}status-warning{{/if}}">
+            {{#if llmo.hasUpdateDate}}✓ あり{{else}}⚠ なし{{/if}}
+          </td>
+        </tr>
+      </table>
+    </section>
+
+    {{#if aiResponse}}
+    <section class="card">
+      <h2>🧠 AIレスポンス評価</h2>
+      <table class="data-table" style="margin-bottom: 1rem;">
+        <tr>
+          <th>指標</th>
+          <th>評価</th>
+        </tr>
+        <tr>
+          <td>AI言及率</td>
+          <td class="{{aiResponse.recognitionClass}}">{{aiResponse.recognitionText}}</td>
+        </tr>
+        <tr>
+          <td>センチメント</td>
+          <td class="{{aiResponse.sentimentClass}}">{{aiResponse.sentimentText}}</td>
+        </tr>
+        <tr>
+          <td>情報の詳細度</td>
+          <td>{{aiResponse.detailText}}</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">クエリ別回答</h3>
+      {{#each aiResponse.queries}}
+      <div style="background: var(--color-bg); border-radius: 0.5rem; padding: 1rem; margin-bottom: 0.75rem;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+          <strong>{{typeText}}</strong>
+          <span class="{{recognizedClass}}">{{recognizedText}}</span>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--color-text-light); margin-bottom: 0.25rem;">Q: {{query}}</div>
+        <div style="font-size: 0.875rem;">{{responsePreview}}</div>
+      </div>
+      {{/each}}
+    </section>
+    {{/if}}
+
+    {{#if searchRanking}}
+    <section class="card">
+      <h2>📈 Google検索順位</h2>
+      <table class="data-table" style="margin-bottom: 1rem;">
+        <tr>
+          <th>指標</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>最高順位</td>
+          <td class="{{#if searchRanking.bestRank}}status-ok{{else}}status-error{{/if}}">
+            {{#if searchRanking.bestRank}}{{searchRanking.bestRank}}位{{else}}圏外{{/if}}
+          </td>
+        </tr>
+        <tr>
+          <td>平均順位</td>
+          <td>{{#if searchRanking.averageRank}}{{searchRanking.averageRank}}位{{else}}—{{/if}}</td>
+        </tr>
+        <tr>
+          <td>Top10クエリ数</td>
+          <td>{{searchRanking.queriesInTop10}} / {{searchRanking.totalQueries}}</td>
+        </tr>
+        <tr>
+          <td>Top20クエリ数</td>
+          <td>{{searchRanking.queriesInTop20}} / {{searchRanking.totalQueries}}</td>
+        </tr>
+      </table>
+
+      <h3 style="font-size: 1rem; margin: 1rem 0 0.5rem; color: var(--color-text-light);">クエリ別順位</h3>
+      <table class="data-table">
+        <tr>
+          <th>検索クエリ</th>
+          <th>順位</th>
+          <th>URL</th>
+        </tr>
+        {{#each searchRanking.queries}}
+        <tr>
+          <td style="max-width: 300px; word-break: break-word;">{{query}}</td>
+          <td class="{{rankClass}}">{{rankText}}</td>
+          <td style="max-width: 300px; word-break: break-all; font-size: 0.8rem;">{{topUrl}}</td>
+        </tr>
+        {{/each}}
+      </table>
+    </section>
+    {{/if}}
+
+    {{#if screenshot}}
+    <section class="card">
+      <h2>📸 スクリーンショット</h2>
+      <div class="screenshots">
+        {{#if desktopScreenshot}}
+        <div class="screenshot-item">
+          <img src="{{desktopScreenshot}}" alt="デスクトップ表示" class="screenshot">
+          <p class="screenshot-label">デスクトップ表示</p>
+        </div>
+        {{/if}}
+        {{#if mobileScreenshot}}
+        <div class="screenshot-item">
+          <img src="{{mobileScreenshot}}" alt="モバイル表示" class="screenshot">
+          <p class="screenshot-label">モバイル表示</p>
+        </div>
+        {{/if}}
+        {{#unless desktopScreenshot}}
+        {{#unless mobileScreenshot}}
+        <div class="screenshot-item">
+          <img src="{{screenshot}}" alt="ページスクリーンショット" class="screenshot">
+        </div>
+        {{/unless}}
+        {{/unless}}
+      </div>
+    </section>
+    {{/if}}
+
+    {{#if ogp}}
+    <section class="card">
+      <h2>🌐 OGP/SNS設定</h2>
+      <table class="data-table">
+        <tr>
+          <th>項目</th>
+          <th>値</th>
+        </tr>
+        <tr>
+          <td>og:title</td>
+          <td>{{ogp.ogTitle}}</td>
+        </tr>
+        <tr>
+          <td>og:description</td>
+          <td>{{ogp.ogDescription}}</td>
+        </tr>
+        <tr>
+          <td>og:image</td>
+          <td>{{ogp.ogImage}}</td>
+        </tr>
+        <tr>
+          <td>twitter:card</td>
+          <td>{{ogp.twitterCard}}</td>
+        </tr>
+      </table>
+    </section>
+    {{/if}}
+
+    {{#if structuredData}}
+    <section class="card">
+      <h2>📋 構造化データ</h2>
+      {{#if structuredData.hasJsonLd}}
+      <p style="margin-bottom: 1rem;">検出されたスキーマ: {{structuredData.schemaTypes}}</p>
+      {{else}}
+      <p class="status-warning">⚠ JSON-LD構造化データが見つかりませんでした</p>
+      {{/if}}
+    </section>
+    {{/if}}
+
+    <footer>
+      <p>Generated by SEO Analyzer | {{analyzedAt}}</p>
+    </footer>
+  </div>
+</body>
+</html>
